@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy notice | Lebrigal</title>
+<meta name="description" content="What Lebrigal LLC's games collect, what other players and our server can see, and how to delete your data.">
+<meta name="theme-color" content="#0b0c10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c10'/%3E%3Cpath d='M6 20 16 9l3 6 7-3-8 11-4-5z' fill='%23e8b85c'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: dark; --ink: #e9e4d8; --dim: #a09c92; --gold: #e8b85c; --bg: #0b0c10; --rule: #26252b; --card: #121318; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .top { display: flex; justify-content: space-between; align-items: baseline; padding: 22px 26px; }
+  .top a { color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 600; letter-spacing: .34em; text-transform: uppercase; }
+  .top a:hover { color: var(--gold); }
+  main { max-width: 68ch; margin: 0 auto; padding: 28px 24px 96px; }
+  h1 { font-size: 34px; line-height: 1.2; margin: 24px 0 6px; text-wrap: balance; }
+  h2 { font-size: 21px; margin: 44px 0 10px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  h3 { font-size: 17px; margin: 26px 0 6px; color: var(--gold); font-weight: 600; }
+  p, li { color: #d8d3c7; }
+  .meta { color: var(--dim); font-size: 15px; margin: 0 0 26px; }
+  .lead { background: var(--card); border: 1px solid var(--rule); border-left: 3px solid var(--gold); padding: 16px 20px; border-radius: 6px; }
+  .lead p { margin: 0; color: var(--ink); }
+  ul { padding-left: 22px; } li { margin: 6px 0; }
+  a { color: var(--gold); }
+  code { font: 14px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--card); border: 1px solid var(--rule); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 10px 0; }
+  .scroll { overflow-x: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); }
+  th { color: var(--dim); font-weight: 600; }
+  footer { color: var(--dim); font-size: 14px; border-top: 1px solid var(--rule); margin-top: 56px; padding-top: 18px; }
+  @media (max-width: 520px) { body { font-size: 16px; } h1 { font-size: 28px; } .top { padding: 16px 18px; } }
+</style>
+</head>
+<body>
+<div class="top"><a href="/">Lebrigal</a></div>
+<main>
+  <h1>Privacy notice</h1>
+  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 29 November 2026.</p>
+
+  <div class="lead"><p>Our games have no accounts, no ads, no analytics and no tracking. We do not sell or share your data. Solo play sends nothing anywhere. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect.</p></div>
+
+  <h2>What other players see</h2>
+  <p>When you are in a game with someone, they see:</p>
+  <ul>
+    <li><strong>Your name.</strong> Until you choose one, the game gives you a neutral name made from your friend code, such as "Warden042". The game never reads the account name of your computer or headset.</li>
+    <li><strong>Your colour and emblem.</strong></li>
+    <li><strong>Your friend code</strong>, a public id made from a secret random token stored on your device.</li>
+    <li><strong>Your chat messages.</strong></li>
+  </ul>
+  <p>If you play over a local network or a direct connection, the host also sees your device's network address. Through our online server, other players do not.</p>
+
+  <h2>What our online server sees</h2>
+  <p>Online rooms and the friends list go through a relay server that we operate. It sees the following, only while you are connected:</p>
+  <ul>
+    <li><strong>Your connection's network address</strong>, to run the connection and to limit abuse. It is kept in memory and forgotten when you disconnect.</li>
+    <li><strong>Online rooms.</strong> The game's messages and chat pass through the relay to the other players. It does not read or store them.</li>
+    <li><strong>Standby rooms.</strong> During an online match each player keeps a spare room open, so the match can carry on if the host drops. It carries nothing until then and is never listed.</li>
+    <li><strong>Friends.</strong> While the game is open and "Appear online" is set to Friends (the default), the relay holds your friend code, the friend codes you added, your name, and what you are doing (in the menus, in a lobby with its mode and player count, or in a match with its wave). It shows this only to players you added who also added you back. To anyone else you look offline. Your secret token never leaves your device; the relay checks a proof made from it.</li>
+    <li><strong>Public rooms</strong>, only if you switch a lobby to public: the host's name, mode, player count, map and room code are listed for anyone who opens the public room list.</li>
+    <li><strong>Invites</strong> go only to friends who added you back, and only while you have a lobby open.</li>
+  </ul>
+  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts.</p>
+
+  <h3>What the relay logs</h3>
+  <p>Counts and errors only: how many rooms, connections and messages, and refusals by type. It does not log names, room codes, friend codes or network addresses, and it writes nothing about players to disk.</p>
+
+  <h2>Meta Quest: your room and your surroundings</h2>
+  <ul>
+    <li><strong>Room scan.</strong> In mixed reality the game asks the headset for the surfaces it found in your room, so it can place the board on a table. This needs your permission, and the game works without it. The surface information is used on the headset only. It is not sent to our server or to other players.</li>
+    <li><strong>What is kept.</strong> The game saves the position and size of the table the board was fitted to, and where you moved the menus, in its private storage on the headset, so they are where you left them next time.</li>
+    <li><strong>Cameras.</strong> The game does not receive camera images. The view of your room in mixed reality is drawn by the headset itself.</li>
+    <li><strong>Hands, head and controllers.</strong> Their positions are used to play the game. In an online match, other players receive what the game needs to show your actions, such as where you aim and what you build. Raw tracking data is not recorded.</li>
+    <li><strong>Microphone.</strong> The game does not use the microphone and has no voice chat.</li>
+  </ul>
+  <p>Meta, as the maker of the headset and the store, collects its own data under its own privacy policy. This notice covers only our games.</p>
+
+  <h2>What is stored on your device</h2>
+  <p>The game keeps a few small files in its own folder. The in-game Privacy page shows where that folder is.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>What</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr><td>Profile</td><td>Your secret token, colour, emblem, chat settings, the players you muted or blocked, recent players and favourites (names and friend codes, never network addresses).</td></tr>
+      <tr><td>Friends settings</td><td>Appear online, friends can join, invites, follow party leader.</td></tr>
+      <tr><td>Game settings</td><td>Your name, the last address you joined, the relay servers to use, and your options.</td></tr>
+      <tr><td>Rejoin</td><td>The last match you were in, so you can rejoin after a crash. It is forgotten when you leave a match on purpose.</td></tr>
+      <tr><td>Saved games</td><td>Saved co-op runs, with the players' names and friend codes. Never your secret token.</td></tr>
+      <tr><td>Quest layout</td><td>The fitted table and menu positions described above.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Mac:</strong> <code>~/Library/Application Support/TinyTowers/</code></li>
+    <li><strong>Windows:</strong> <code>%APPDATA%\TinyTowers\</code></li>
+    <li><strong>Meta Quest:</strong> the app's private storage on the headset.</li>
+  </ul>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li><strong>Appear online: Nobody.</strong> No friends connection at all. You look offline to everyone.</li>
+    <li><strong>Chat: quick messages only, or off.</strong> The word filter is on by default.</li>
+    <li><strong>Invites off</strong> and <strong>Friends can join off.</strong></li>
+    <li><strong>Mute or block</strong> any player.</li>
+    <li><strong>Public rooms</strong> are off unless you turn them on, for each lobby.</li>
+    <li><strong>Play solo.</strong> Nothing leaves your device.</li>
+  </ul>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li><strong>Mac and Windows:</strong> quit the game and delete the folder above.</li>
+    <li><strong>Meta Quest:</strong> uninstall the game, or clear its data in the headset's app settings.</li>
+  </ul>
+  <p>The next time you start, the game makes a new token and so a new friend code. Your friends then need to add you again. We hold nothing about you on our server once you have disconnected, so there is nothing further for us to delete.</p>
+
+  <h2>Children</h2>
+  <p>Our games are not directed at children under 13, and online play includes text chat with other people. We do not knowingly collect personal information from children.</p>
+
+  <h2>Good to know</h2>
+  <p>Connections between players and the relay are not encrypted. Do not type anything private in chat.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If this notice changes, the new version will be posted here with a new date. Questions about privacy: <a href="mailto:privacy@lebrigal.com">privacy@lebrigal.com</a>.</p>
+
+  <footer>&copy; 2026 Lebrigal LLC</footer>
+</main>
+</body>
+</html>
