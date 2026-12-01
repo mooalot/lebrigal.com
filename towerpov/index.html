@@ -74,14 +74,14 @@
 <body>
 <div class="top"><a href="/">Lebrigal</a></div>
 <div class="stage" id="stage">
-  <canvas id="vigil" aria-label="A small playable scene: creatures walk a glowing road from a red portal toward a golden Heartstone while towers fire on them. Move the pointer near a tower to take it over and aim it; press to fire."></canvas>
+  <canvas id="vigil" aria-label="The view from a tower: an eclipsed sun with a golden corona hangs over a dark plain, crystal-tipped spires stand watch along the horizon, and motes of light rise past the window. The view follows the pointer."></canvas>
   <section class="hero">
     <h1>TOWER POV</h1>
     <p class="tag">Hold the vigil</p>
     <p class="pitch">A tower defence game where you can step inside any tower and fire it yourself.</p>
     <p class="status"><b>In development.</b> Not released yet. Mac, Windows and Meta Quest 3.</p>
   </section>
-  <div class="hud"><span class="how" id="how">move near a tower to take it &middot; press to fire</span><span id="tally"></span></div>
+  <div class="hud"><span class="how" id="how">move to look &middot; press to loose a bolt</span><span></span></div>
 </div>
 <main>
 
@@ -119,17 +119,16 @@
 </main>
 <script>
 (() => {
-  // A small scene in the spirit of the game, not the game itself: a road from a portal to the
-  // Heartstone, towers that fire on their own, and one tower that is yours while the pointer is near.
+  // The view from a tower: an eclipsed sun over a dark plain, spires on watch, motes of Lumen
+  // rising. It looks where the pointer looks; pressing looses one bolt. Nothing to win.
   const cv = document.getElementById('vigil'), cx = cv.getContext('2d');
-  const tallyEl = document.getElementById('tally'), howEl = document.getElementById('how');
+  const howEl = document.getElementById('how');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const GOLD = '#e8b85c', CYAN = '#56c8f2', BOLT = '#a8ecff', RED = '#ff3b5c', BG = '#0b0c10';
-  const ROAD = [[.03,.66],[.22,.66],[.22,.88],[.47,.88],[.47,.56],[.70,.56],[.70,.82],[.95,.82]];
-  const SPOTS = [[.125,.80],[.345,.75],[.345,.985],[.585,.70],[.11,.535],[.825,.68],[.825,.955]];
-  let W = 0, H = 0, dpr = 1, pts = [], segs = [], total = 0, towers = [], roadW = 26;
-  let creeps = [], bolts = [], sparks = [], ptr = null, firing = false, mine = -1;
-  let wave = 0, toSpawn = 0, spawnT = 0, restT = 1.2, lives = 10, kills = 0, best = 0, fallen = 0, last = 0, t = 0;
+  const GOLD = '232,184,92', CYAN = '120,214,255', BG = '#0b0c10';
+  let W = 0, H = 0, dpr = 1, hy = 0, sun = { x: 0, y: 0, r: 0 };
+  let stars = [], spires = [], motes = [], bolts = [], rings = [];
+  let ptr = null, look = { x: 0, y: 0 }, aim = { x: 0, y: 0 }, t = 0, last = 0, nextBolt = 1.5;
+  const rnd = (a, b) => a + Math.random() * (b - a);
 
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -137,175 +136,162 @@
     W = r.width; H = r.height;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // On a narrow screen the road keeps its shape but uses more of the height under the title.
-    const top = W < 560 ? .50 : .40;
-    const map = ([x, y]) => [x * W, H * (top + (y - .44) / (1 - .44) * (1 - top - .09))];
-    pts = ROAD.map(map);
-    segs = []; total = 0;
-    for (let i = 0; i + 1 < pts.length; i++) {
-      const dx = pts[i+1][0] - pts[i][0], dy = pts[i+1][1] - pts[i][1], len = Math.hypot(dx, dy);
-      segs.push({ a: pts[i], ux: dx / len, uy: dy / len, len, at: total }); total += len;
-    }
-    roadW = Math.max(18, Math.min(30, W / 42));
-    const old = towers;
-    towers = SPOTS.map(map).map(([x, y], i) => ({ x, y, cool: old[i] ? old[i].cool : Math.random(), aim: old[i] ? old[i].aim : -Math.PI / 2, kick: 0 }));
+    hy = H * .70;
+    sun = { x: W * (W < 620 ? .72 : .70), y: H * (W < 620 ? .50 : .43), r: Math.max(34, Math.min(W, H) * .085) };
+    stars = Array.from({ length: Math.round(Math.min(260, W * H / 5200)) }, () => ({ x: Math.random(), y: Math.random() * .98, s: Math.random() < .12 ? 2 : 1, ph: rnd(0, 6.283), sp: rnd(.4, 1.6) }));
+    // Three ranks of spires, far to near. The near ones keep to the sides, clear of the words.
+    spires = [];
+    const rank = (n, depth, hMin, hMax, wMin, wMax, xs) => { for (let i = 0; i < n; i++) spires.push({ x: xs(i, n), h: rnd(hMin, hMax) * H, w: rnd(wMin, wMax) * Math.max(W, 700), depth, ph: rnd(0, 6.283), cyan: Math.random() < .35 }); };
+    rank(11, .25, .035, .085, .006, .010, (i, n) => (i + rnd(.15, .85)) / n);
+    rank(7, .55, .09, .17, .011, .017, (i, n) => (i + rnd(.2, .8)) / n);
+    rank(4, 1, .20, .31, .020, .028, (i) => [rnd(.03, .10), rnd(.15, .22), rnd(.80, .87), rnd(.92, .98)][i]);
+    spires.sort((a, b) => a.depth - b.depth);
+    motes = Array.from({ length: Math.round(Math.min(150, W / 9)) }, () => mote(true));
     if (still) draw();
   }
-  const range = () => Math.max(110, Math.min(W, H) * .30);
-  function at(d) {
-    d = Math.max(0, Math.min(total, d));
-    for (const s of segs) if (d <= s.at + s.len) return [s.a[0] + s.ux * (d - s.at), s.a[1] + s.uy * (d - s.at)];
-    return pts[pts.length - 1];
+  function mote(anywhere) {
+    const z = rnd(.25, 1);
+    return { x: rnd(-.05, 1.05) * W, y: anywhere ? rnd(.1, 1.05) * H : H + 8, vx: 0, vy: 0, z, drift: rnd(0, 6.283), up: rnd(8, 26) * z };
   }
-  function spark(x, y, col, n) {
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 30 + Math.random() * 90; sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: .35 + Math.random() * .3, col }); }
-  }
-  function hit(c, dmg) {
-    c.hp -= dmg; c.flash = .08;
-    if (c.hp <= 0 && !c.dead) { c.dead = true; kills++; const [x, y] = at(c.d); spark(x, y, RED, 9); }
-  }
+  const shift = d => ({ x: -look.x * 46 * d, y: -look.y * 16 * d });
+  const tipOf = sp => { const o = shift(sp.depth); return [sp.x * W + o.x, hy + o.y * .4 - sp.h]; };
 
   function step(dt) {
     t += dt;
-    if (fallen > 0) { fallen -= dt; if (fallen <= 0) { creeps = []; wave = 0; lives = 10; kills = 0; restT = 1.5; } return; }
-    // Waves: a pause, then a file of creatures; each wave a little tougher.
-    if (toSpawn === 0 && creeps.length === 0) {
-      restT -= dt;
-      if (restT <= 0) { wave++; best = Math.max(best, wave); toSpawn = 5 + Math.min(14, wave * 2); spawnT = 0; restT = 2.2; }
+    const lx = ptr ? ptr.x / W - .5 : Math.sin(t * .11) * .16, ly = ptr ? ptr.y / H - .5 : Math.cos(t * .09) * .08;
+    look.x += (lx - look.x) * Math.min(1, dt * 2.2); look.y += (ly - look.y) * Math.min(1, dt * 2.2);
+    if (ptr) { aim.x += (ptr.x - aim.x) * Math.min(1, dt * 12); aim.y += (ptr.y - aim.y) * Math.min(1, dt * 12); }
+    // Now and then a spire looses a bolt at something out on the plain.
+    nextBolt -= dt;
+    if (nextBolt <= 0) {
+      const from = spires.filter(s => s.depth > .4), sp = from[(Math.random() * from.length) | 0];
+      if (sp) { const [x, y] = tipOf(sp), tx = x + rnd(-.32, .32) * W, ty = hy + rnd(2, 26); bolts.push({ x0: x, y0: y, x1: tx, y1: ty, life: .55, max: .55, w: 1 + sp.depth, col: sp.cyan ? CYAN : GOLD }); rings.push({ x: tx, y: ty, life: .5, max: .5, r: 10 + 16 * sp.depth, flat: true }); }
+      nextBolt = rnd(.5, 2.4);
     }
-    if (toSpawn > 0) {
-      spawnT -= dt;
-      if (spawnT <= 0) {
-        const big = wave > 2 && toSpawn % 5 === 0, hp = (big ? 9 : 3) + wave * (big ? 2.2 : .9);
-        creeps.push({ d: 0, hp, max: hp, sp: (big ? 40 : 62) + Math.min(30, wave * 2), big, flash: 0, wob: Math.random() * 6.283 });
-        toSpawn--; spawnT = big ? .9 : .5;
-      }
+    for (const m of motes) {
+      m.drift += dt * .7;
+      let ax = Math.cos(m.drift) * 6, ay = -m.up;
+      if (ptr) { const dx = ptr.x - m.x, dy = ptr.y - m.y, d = Math.hypot(dx, dy) + 1; if (d < 260) { const f = (1 - d / 260) * 34 * m.z; ax += -dy / d * f + dx / d * f * .25; ay += dx / d * f + dy / d * f * .25; } }
+      m.vx += (ax - m.vx) * Math.min(1, dt * 1.6); m.vy += (ay - m.vy) * Math.min(1, dt * 1.6);
+      m.x += m.vx * dt; m.y += m.vy * dt;
+      if (m.y < -10 || m.x < -40 || m.x > W + 40) Object.assign(m, mote(false));
     }
-    for (const c of creeps) {
-      c.d += c.sp * dt; c.flash = Math.max(0, c.flash - dt);
-      if (c.d >= total && !c.dead) { c.dead = true; lives--; const e = pts[pts.length - 1]; spark(e[0], e[1], GOLD, 14); if (lives <= 0) { fallen = 3.2; firing = false; } }
-    }
-    creeps = creeps.filter(c => !c.dead);
-
-    // Which tower is yours: the nearest to the pointer, if it is close.
-    mine = -1;
-    if (ptr) { let bd = Math.max(120, W * .11); towers.forEach((tw, i) => { const d = Math.hypot(tw.x - ptr.x, tw.y - ptr.y); if (d < bd) { bd = d; mine = i; } }); }
-    const R = range();
-    towers.forEach((tw, i) => {
-      tw.cool -= dt; tw.kick = Math.max(0, tw.kick - dt * 6);
-      if (i === mine) {
-        tw.aim = Math.atan2(ptr.y - tw.y, ptr.x - tw.x);
-        if (firing && tw.cool <= 0) {
-          tw.cool = .13; tw.kick = 1;
-          // Your shot is a ray: the first creature it crosses takes the hit.
-          const ux = Math.cos(tw.aim), uy = Math.sin(tw.aim), reach = R * 2.1; let bestAlong = reach, target = null;
-          for (const c of creeps) {
-            const [x, y] = at(c.d), rx = x - tw.x, ry = y - tw.y, along = rx * ux + ry * uy;
-            if (along < 0 || along > bestAlong) continue;
-            if (Math.abs(rx * uy - ry * ux) < (c.big ? 15 : 11)) { bestAlong = along; target = c; }
-          }
-          bolts.push({ x0: tw.x, y0: tw.y, x1: tw.x + ux * bestAlong, y1: tw.y + uy * bestAlong, life: .12, max: .12, w: 3 });
-          if (target) { hit(target, 2.4); spark(tw.x + ux * bestAlong, tw.y + uy * bestAlong, BOLT, 3); }
-        }
-        return;
-      }
-      // The others keep their own watch: the creature furthest along the road, in range.
-      let target = null;
-      for (const c of creeps) { const [x, y] = at(c.d); if (Math.hypot(x - tw.x, y - tw.y) < R && (!target || c.d > target.d)) target = c; }
-      if (!target) return;
-      const [x, y] = at(target.d), want = Math.atan2(y - tw.y, x - tw.x);
-      let da = want - tw.aim; while (da > Math.PI) da -= 6.283; while (da < -Math.PI) da += 6.283;
-      tw.aim += da * Math.min(1, dt * 9);
-      if (tw.cool <= 0 && Math.abs(da) < .35) { tw.cool = .95; tw.kick = 1; bolts.push({ x0: tw.x, y0: tw.y, x1: x, y1: y, life: .16, max: .16, w: 1.5 }); hit(target, 1.6); }
-    });
     for (const b of bolts) b.life -= dt; bolts = bolts.filter(b => b.life > 0);
-    for (const s of sparks) { s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= .92; s.vy *= .92; }
-    sparks = sparks.filter(s => s.life > 0);
+    for (const r of rings) r.life -= dt; rings = rings.filter(r => r.life > 0);
   }
 
-  function diamond(x, y, r) { cx.beginPath(); cx.moveTo(x, y - r); cx.lineTo(x + r * .72, y); cx.lineTo(x, y + r); cx.lineTo(x - r * .72, y); cx.closePath(); }
+  function loose(x, y) {
+    bolts.push({ x0: W / 2 + (x - W / 2) * .08, y0: H + 12, x1: x, y1: y, life: .32, max: .32, w: 4, col: CYAN, mine: true });
+    rings.push({ x, y, life: .6, max: .6, r: 46 });
+    for (const m of motes) { const dx = m.x - x, dy = m.y - y, d = Math.hypot(dx, dy) + 1; if (d < 220) { const f = (1 - d / 220) * 420; m.vx += dx / d * f; m.vy += dy / d * f; } }
+  }
+
   function draw() {
-    cx.fillStyle = BG; cx.fillRect(0, 0, W, H);
-    // The board: a faint grid under everything.
-    const g = Math.max(26, roadW * 1.5), y0 = pts.length ? Math.min(...pts.map(p => p[1])) - g * 2.2 : 0;
-    cx.strokeStyle = 'rgba(86,200,242,.055)'; cx.lineWidth = 1; cx.beginPath();
-    for (let x = (W % g) / 2; x < W; x += g) { cx.moveTo(x, y0); cx.lineTo(x, H); }
-    for (let y = H - 4; y > y0; y -= g) { cx.moveTo(0, y); cx.lineTo(W, y); }
-    cx.stroke();
-    const fade = cx.createLinearGradient(0, y0 - 10, 0, y0 + g * 3); fade.addColorStop(0, BG); fade.addColorStop(1, 'rgba(11,12,16,0)');
-    cx.fillStyle = fade; cx.fillRect(0, y0 - 10, W, g * 3 + 10);
+    // Sky.
+    const sky = cx.createLinearGradient(0, 0, 0, hy);
+    sky.addColorStop(0, BG); sky.addColorStop(.55, '#0e0f17'); sky.addColorStop(.86, '#1a1522'); sky.addColorStop(1, '#3b2520');
+    cx.fillStyle = sky; cx.fillRect(0, 0, W, hy + 2);
+    const so = shift(.12);
+    for (const s of stars) {
+      const a = .25 + .55 * (.5 + .5 * Math.sin(t * s.sp + s.ph));
+      cx.fillStyle = 'rgba(233,228,216,' + a.toFixed(3) + ')';
+      cx.fillRect(Math.round(s.x * (W + 60) - 30 + so.x), Math.round(s.y * hy + so.y), s.s, s.s);
+    }
+    // The eclipse: a ring of fire round a black disc.
+    const eo = shift(.18), ex = sun.x + eo.x, ey = sun.y + eo.y, r = sun.r, breathe = 1 + .03 * Math.sin(t * .8);
+    let g = cx.createRadialGradient(ex, ey, r * .9, ex, ey, r * 5.2 * breathe);
+    g.addColorStop(0, 'rgba(' + GOLD + ',.34)'); g.addColorStop(.18, 'rgba(' + GOLD + ',.13)'); g.addColorStop(.5, 'rgba(180,96,52,.05)'); g.addColorStop(1, 'rgba(11,12,16,0)');
+    cx.fillStyle = g; cx.fillRect(ex - r * 6, ey - r * 6, r * 12, r * 12);
+    cx.save(); cx.translate(ex, ey); cx.rotate(t * .012);
+    for (let i = 0; i < 44; i++) {
+      const a = i / 44 * 6.283, len = r * (1.55 + .9 * Math.abs(Math.sin(i * 12.9898)) + .22 * Math.sin(t * (.5 + (i % 5) * .13) + i)), wd = .028 + .02 * Math.abs(Math.cos(i * 7.31));
+      cx.fillStyle = 'rgba(' + GOLD + ',' + (.05 + .07 * Math.abs(Math.sin(i * 3.7))).toFixed(3) + ')';
+      cx.beginPath(); cx.moveTo(Math.cos(a - wd) * r, Math.sin(a - wd) * r); cx.lineTo(Math.cos(a) * len, Math.sin(a) * len); cx.lineTo(Math.cos(a + wd) * r, Math.sin(a + wd) * r); cx.closePath(); cx.fill();
+    }
+    cx.restore();
+    cx.strokeStyle = 'rgba(255,241,207,.92)'; cx.lineWidth = Math.max(1.5, r * .045); cx.beginPath(); cx.arc(ex, ey, r * 1.012, 0, 6.283); cx.stroke();
+    cx.fillStyle = '#07080b'; cx.beginPath(); cx.arc(ex, ey, r, 0, 6.283); cx.fill();
+    // One bright bead on the rim.
+    const ba = -.9 + Math.sin(t * .05) * .1; g = cx.createRadialGradient(ex + Math.cos(ba) * r, ey + Math.sin(ba) * r, 0, ex + Math.cos(ba) * r, ey + Math.sin(ba) * r, r * .5);
+    g.addColorStop(0, 'rgba(255,248,226,.95)'); g.addColorStop(.25, 'rgba(' + GOLD + ',.45)'); g.addColorStop(1, 'rgba(' + GOLD + ',0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(ex + Math.cos(ba) * r, ey + Math.sin(ba) * r, r * .5, 0, 6.283); cx.fill();
 
-    // The road.
-    cx.lineJoin = 'miter'; cx.lineCap = 'butt';
-    const trace = () => { cx.beginPath(); pts.forEach((p, i) => i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])); };
-    trace(); cx.strokeStyle = CYAN; cx.lineWidth = roadW + 4; cx.globalAlpha = .9; cx.stroke(); cx.globalAlpha = 1;
-    trace(); cx.strokeStyle = '#13283a'; cx.lineWidth = roadW; cx.stroke();
-    cx.strokeStyle = 'rgba(86,200,242,.42)'; cx.lineWidth = 2;
-    const gap = roadW * 1.25, off = (t * 14) % gap;
-    for (const s of segs) for (let d = off; d < s.len - 4; d += gap) {
-      const x = s.a[0] + s.ux * d, y = s.a[1] + s.uy * d, k = roadW * .22;
-      cx.beginPath(); cx.moveTo(x - s.ux * k - s.uy * k, y - s.uy * k + s.ux * k); cx.lineTo(x + s.ux * k, y + s.uy * k); cx.lineTo(x - s.ux * k + s.uy * k, y - s.uy * k - s.ux * k); cx.stroke();
+    // The plain: a grid running to the horizon.
+    const go = shift(.6), hz = hy + go.y * .4;
+    const ground = cx.createLinearGradient(0, hz, 0, H); ground.addColorStop(0, '#16131a'); ground.addColorStop(.25, '#0e1016'); ground.addColorStop(1, BG);
+    cx.fillStyle = ground; cx.fillRect(0, hz, W, H - hz);
+    const vx = W / 2 + go.x * 1.6;
+    cx.lineWidth = 1;
+    for (let i = -16; i <= 16; i++) {
+      cx.strokeStyle = 'rgba(' + CYAN + ',' + (.11 - Math.abs(i) * .004).toFixed(3) + ')';
+      cx.beginPath(); cx.moveTo(vx + i * 4, hz); cx.lineTo(vx + i * W * .16, H + 2); cx.stroke();
+    }
+    const roll = (t * .16) % 1;
+    for (let k = 0; k < 13; k++) {
+      const f = (k + roll) / 13, y = hz + (H - hz) * f * f;
+      cx.strokeStyle = 'rgba(' + CYAN + ',' + (.03 + f * .11).toFixed(3) + ')';
+      cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke();
+    }
+    g = cx.createLinearGradient(0, hz - 34, 0, hz + 26); g.addColorStop(0, 'rgba(232,150,80,0)'); g.addColorStop(.6, 'rgba(232,150,80,.16)'); g.addColorStop(1, 'rgba(232,150,80,0)');
+    cx.fillStyle = g; cx.fillRect(0, hz - 34, W, 60);
+
+    // The spires, far to near: faceted, lit on the side that faces the sun, a crystal at the tip.
+    for (const sp of spires) {
+      const o = shift(sp.depth), x = sp.x * W + o.x, base = hy + o.y * .4 + (sp.depth > .9 ? 6 : 0), w = sp.w, h = sp.h, d = sp.depth;
+      const shade = Math.round(10 + (1 - d) * 16), lit = x < ex ? 1 : -1;
+      const body = (sx) => { cx.beginPath(); cx.moveTo(x, base); cx.lineTo(x + sx * w, base); cx.lineTo(x + sx * w * .58, base - h * .78); cx.lineTo(x, base - h); cx.closePath(); };
+      cx.fillStyle = 'rgb(' + shade + ',' + (shade + 1) + ',' + (shade + 6) + ')'; body(-lit); cx.fill();
+      cx.fillStyle = 'rgb(' + (shade + 14 + d * 10 | 0) + ',' + (shade + 11 + d * 7 | 0) + ',' + (shade + 10) + ')'; body(lit); cx.fill();
+      cx.strokeStyle = 'rgba(' + GOLD + ',' + (.10 + d * .26).toFixed(3) + ')'; cx.lineWidth = 1;
+      cx.beginPath(); cx.moveTo(x + lit * w, base); cx.lineTo(x + lit * w * .58, base - h * .78); cx.lineTo(x, base - h); cx.stroke();
+      const col = sp.cyan ? CYAN : GOLD, pulse = .55 + .45 * Math.sin(t * 1.3 + sp.ph), cr = (2 + d * 5) * (1 + .2 * pulse);
+      g = cx.createRadialGradient(x, base - h, 0, x, base - h, cr * 5); g.addColorStop(0, 'rgba(' + col + ',' + (.5 * pulse + .2).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+      cx.fillStyle = g; cx.fillRect(x - cr * 5, base - h - cr * 5, cr * 10, cr * 10);
+      cx.fillStyle = 'rgba(255,246,224,.95)'; cx.beginPath(); cx.moveTo(x, base - h - cr); cx.lineTo(x + cr * .6, base - h); cx.lineTo(x, base - h + cr); cx.lineTo(x - cr * .6, base - h); cx.closePath(); cx.fill();
     }
 
-    // The portal and the Heartstone.
-    const [px, py] = pts[0], pr = roadW * 1.15, pulse = .5 + .5 * Math.sin(t * 3);
-    cx.fillStyle = 'rgba(255,59,92,.16)'; cx.beginPath(); cx.ellipse(px, py, pr * 1.9, pr * 2.3, 0, 0, 6.283); cx.fill();
-    cx.fillStyle = RED; cx.beginPath(); cx.ellipse(px, py, pr * .62, pr * (1.05 + .06 * pulse), 0, 0, 6.283); cx.fill();
-    cx.fillStyle = '#ff9aa9'; cx.beginPath(); cx.ellipse(px, py, pr * .26, pr * .55, 0, 0, 6.283); cx.fill();
-    const [hx, hy] = pts[pts.length - 1], hr = roadW * 1.05, ok = fallen <= 0;
-    cx.fillStyle = ok ? 'rgba(232,184,92,.15)' : 'rgba(255,59,92,.14)'; cx.beginPath(); cx.arc(hx, hy, hr * 2.1, 0, 6.283); cx.fill();
-    cx.fillStyle = ok ? GOLD : '#5a3038'; diamond(hx, hy + Math.sin(t * 1.7) * 2, hr); cx.fill();
-    cx.fillStyle = ok ? '#fff1cf' : '#7c4450'; diamond(hx, hy + Math.sin(t * 1.7) * 2, hr * .42); cx.fill();
-    for (let i = 0; i < 10; i++) { cx.fillStyle = i < lives ? GOLD : '#2b2a30'; cx.fillRect(hx - 30 + i * 6, hy - hr - 14, 4, 4); }
-
-    // Creatures.
-    for (const c of creeps) {
-      const [x, y] = at(c.d), r = c.big ? 9 : 6, bob = Math.sin(t * 9 + c.wob) * 1.2;
-      cx.fillStyle = c.flash > 0 ? '#ffffff' : (c.big ? '#b93a52' : '#e0475e');
-      cx.fillRect(Math.round(x - r), Math.round(y - r + bob), r * 2, r * 2);
-      cx.fillStyle = BG; cx.fillRect(Math.round(x - r * .5), Math.round(y - r * .3 + bob), 2, 2); cx.fillRect(Math.round(x + r * .5 - 2), Math.round(y - r * .3 + bob), 2, 2);
-      if (c.hp < c.max) { cx.fillStyle = '#2b2a30'; cx.fillRect(x - r, y - r - 6, r * 2, 2); cx.fillStyle = RED; cx.fillRect(x - r, y - r - 6, r * 2 * Math.max(0, c.hp / c.max), 2); }
+    // Bolts and where they land.
+    cx.lineCap = 'round';
+    for (const b of bolts) {
+      const a = b.life / b.max;
+      cx.strokeStyle = 'rgba(' + b.col + ',' + (a * .28).toFixed(3) + ')'; cx.lineWidth = b.w * 5; cx.beginPath(); cx.moveTo(b.x0, b.y0); cx.lineTo(b.x1, b.y1); cx.stroke();
+      cx.strokeStyle = 'rgba(' + (b.mine ? '240,252,255' : b.col) + ',' + a.toFixed(3) + ')'; cx.lineWidth = b.w; cx.beginPath(); cx.moveTo(b.x0, b.y0); cx.lineTo(b.x1, b.y1); cx.stroke();
+    }
+    for (const rg of rings) {
+      const a = rg.life / rg.max, rr = rg.r * (1.25 - a);
+      cx.strokeStyle = 'rgba(' + CYAN + ',' + (a * .8).toFixed(3) + ')'; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.ellipse(rg.x, rg.y, rr, rg.flat ? rr * .3 : rr, 0, 0, 6.283); cx.stroke();
     }
 
-    // Towers: a base block, a crystal, a barrel along the aim.
-    const R = range();
-    towers.forEach((tw, i) => {
-      const you = i === mine, b = roadW * .62;
-      if (you) {
-        cx.strokeStyle = 'rgba(232,184,92,.20)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(tw.x, tw.y, R, 0, 6.283); cx.stroke();
-        cx.strokeStyle = 'rgba(168,236,255,.30)'; cx.setLineDash([3, 6]); cx.beginPath(); cx.moveTo(tw.x, tw.y); cx.lineTo(tw.x + Math.cos(tw.aim) * R * 2.1, tw.y + Math.sin(tw.aim) * R * 2.1); cx.stroke(); cx.setLineDash([]);
-      }
-      cx.fillStyle = '#191b22'; cx.fillRect(tw.x - b, tw.y - b, b * 2, b * 2);
-      cx.strokeStyle = you ? GOLD : 'rgba(232,184,92,.38)'; cx.lineWidth = you ? 2 : 1; cx.strokeRect(tw.x - b + .5, tw.y - b + .5, b * 2 - 1, b * 2 - 1);
-      const len = b * 1.5 - tw.kick * 3;
-      cx.strokeStyle = you ? '#fff1cf' : GOLD; cx.lineWidth = you ? 4 : 3; cx.beginPath(); cx.moveTo(tw.x, tw.y); cx.lineTo(tw.x + Math.cos(tw.aim) * len, tw.y + Math.sin(tw.aim) * len); cx.stroke();
-      cx.fillStyle = you ? '#fff1cf' : GOLD; diamond(tw.x, tw.y, b * .62); cx.fill();
-      if (you) { cx.fillStyle = GOLD; cx.font = '600 11px ui-monospace, Menlo, Consolas, monospace'; cx.textAlign = 'center'; cx.fillText('YOU', tw.x, tw.y - b - 7); }
-    });
-
-    for (const bo of bolts) { cx.globalAlpha = bo.life / bo.max; cx.strokeStyle = BOLT; cx.lineWidth = bo.w; cx.beginPath(); cx.moveTo(bo.x0, bo.y0); cx.lineTo(bo.x1, bo.y1); cx.stroke(); }
-    for (const s of sparks) { cx.globalAlpha = Math.min(1, s.life * 3); cx.fillStyle = s.col; cx.fillRect(Math.round(s.x), Math.round(s.y), 2, 2); }
-    cx.globalAlpha = 1;
-
-    if (fallen > 0) {
-      cx.fillStyle = 'rgba(11,12,16,.55)'; cx.fillRect(0, y0, W, H - y0);
-      cx.fillStyle = RED; cx.textAlign = 'center'; cx.font = '700 ' + Math.max(16, Math.min(30, W / 26)) + 'px ui-monospace, Menlo, Consolas, monospace';
-      cx.fillText('THE HEARTSTONE HAS FALLEN', W / 2, (y0 + H) / 2);
+    // Lumen rising.
+    for (const m of motes) {
+      const a = (.25 + .6 * m.z) * (.6 + .4 * Math.sin(t * 2 + m.drift * 3));
+      cx.fillStyle = 'rgba(' + GOLD + ',' + a.toFixed(3) + ')';
+      const s = m.z > .75 ? 3 : 2; cx.fillRect(Math.round(m.x), Math.round(m.y), s, s);
     }
-    tallyEl.innerHTML = wave ? 'wave <b>' + wave + '</b> &middot; ' + kills + ' destroyed' + (best > wave ? ' &middot; best ' + best : '') : '';
+
+    // The sight, where you are looking.
+    if (ptr) {
+      cx.strokeStyle = 'rgba(' + GOLD + ',.55)'; cx.lineWidth = 1;
+      cx.beginPath(); cx.arc(aim.x, aim.y, 13, 0, 6.283); cx.stroke();
+      cx.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { cx.moveTo(aim.x + dx * 18, aim.y + dy * 18); cx.lineTo(aim.x + dx * 26, aim.y + dy * 26); } cx.stroke();
+      cx.fillStyle = 'rgba(' + GOLD + ',.8)'; cx.fillRect(Math.round(aim.x) - 1, Math.round(aim.y) - 1, 2, 2);
+    }
+    // The tower's window: dark at the edges.
+    g = cx.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .42, W / 2, H * .5, Math.max(W, H) * .78);
+    g.addColorStop(0, 'rgba(11,12,16,0)'); g.addColorStop(1, 'rgba(11,12,16,.86)');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   }
   function frame(now) { const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; step(dt); draw(); requestAnimationFrame(frame); }
 
   const where = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  cv.addEventListener('pointermove', e => { ptr = where(e); });
-  cv.addEventListener('pointerdown', e => { ptr = where(e); firing = true; howEl.style.opacity = 0; });
-  addEventListener('pointerup', () => { firing = false; });
-  cv.addEventListener('pointercancel', () => { firing = false; });
-  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { ptr = null; firing = false; } });
+  cv.addEventListener('pointermove', e => { const p = where(e); if (!ptr) aim = { x: p.x, y: p.y }; ptr = p; });
+  cv.addEventListener('pointerdown', e => { const p = where(e); if (!ptr) aim = { x: p.x, y: p.y }; ptr = p; loose(p.x, p.y); howEl.style.opacity = 0; });
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') ptr = null; });
   howEl.style.transition = 'opacity 1.2s';
   addEventListener('resize', size);
   size();
-  if (still) { howEl.textContent = ''; for (let i = 0; i < 420; i++) step(1 / 60); draw(); }
+  if (still) { howEl.textContent = ''; for (let i = 0; i < 240; i++) step(1 / 60); draw(); }
   else requestAnimationFrame(frame);
 })();
 </script>
