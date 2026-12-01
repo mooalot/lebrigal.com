@@ -61,7 +61,7 @@
     <li><strong>Online rooms.</strong> The game's messages and chat pass through the relay to the other players. It does not read or store them.</li>
     <li><strong>Standby rooms.</strong> During an online match each player keeps a spare room open, so the match can carry on if the host drops. It carries nothing until then and is never listed.</li>
     <li><strong>Friends.</strong> While the game is open and "Appear online" is set to Friends (the default), the relay holds your friend code, the friend codes you added, your name, and what you are doing (in the menus, in a lobby with its mode and player count, or in a match with its wave). It shows this only to players you added who also added you back. To anyone else you look offline. Your secret token never leaves your device; the relay checks a proof made from it.</li>
-    <li><strong>Public rooms</strong>, only if you switch a lobby to public: the host's name, mode, player count, map and room code are listed for anyone who opens the public room list.</li>
+    <li><strong>Public rooms</strong>, only if you switch a lobby to public: the host's name, mode, player count, map and room code are listed for anyone who opens the public room list. A name caught by the word filter is listed as a neutral name made from the friend code, such as "Warden042".</li>
     <li><strong>Invites</strong> go only to friends who added you back, and only while you have a lobby open.</li>
   </ul>
   <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts. The Weekly Operation boards below are the one thing the relay keeps on disk.</p>
@@ -72,7 +72,7 @@
   <h2>Weekly Operation boards</h2>
   <p>When you finish a Weekly Operation run, or leave one after clearing a wave, the game sends the run to the relay. The relay replays it to check the result and then deletes the run itself. For the board it keeps on disk, for each entry:</p>
   <ul>
-    <li>the <strong>friend code</strong> and <strong>name</strong> of the player who sent it, and of every team member they named;</li>
+    <li>the <strong>friend code</strong> and <strong>name</strong> of the player who sent it, and of every team member they named (a name caught by the word filter is kept as a neutral name made from the friend code, instead of as sent; the run still counts);</li>
     <li>for each of them, whether they chose to hide their name, and whether they confirmed they played that run;</li>
     <li>the <strong>result</strong> (waves cleared, lives left, game time) and the <strong>team size</strong>;</li>
     <li>the <strong>platform</strong> (desktop or headset);</li>
