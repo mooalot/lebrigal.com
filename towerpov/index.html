@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b0c10">
 <meta property="og:title" content="Tower POV">
 <meta property="og:description" content="A tower defence game where you can step inside any tower and fire it yourself.">
-<meta property="og:image" content="https://lebrigal.com/towerpov/img/the-board.jpg">
+<meta property="og:image" content="https://lebrigal.com/towerpov/media/still-board.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c10'/%3E%3Cpath d='M6 20 16 9l3 6 7-3-8 11-4-5z' fill='%23e8b85c'/%3E%3C/svg%3E">
 <style>
@@ -24,9 +24,12 @@
   .top a:hover { color: var(--gold); }
   main { max-width: 1060px; margin: 0 auto; padding: 8px 24px 80px; }
 
-  .stage { position: relative; height: 380px; min-height: 0; margin: 0 0 8px; overflow: hidden; border-bottom: 1px solid var(--rule); }
-  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: crosshair; }
-  .stage .hero { position: relative; pointer-events: none; padding: 76px 24px 0; }
+  .stage { position: relative; height: min(100vh, 56.25vw); min-height: 460px; background: #07080b; margin: 0 0 8px; overflow: hidden; border-bottom: 1px solid var(--rule); }
+  .stage video, .stage .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(8,9,12,.86) 0%, rgba(8,9,12,.55) 26%, rgba(8,9,12,0) 52%, rgba(8,9,12,0) 78%, rgba(11,12,16,.9) 100%); }
+  .stage .hero, .stage .hud { z-index: 1; }
+  .stage .hero { position: relative; pointer-events: none; padding: clamp(64px, 9vw, 96px) 24px 0; }
   .stage .hud { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: 16px; padding: 12px 26px;
     color: var(--dim); font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; pointer-events: none; }
   .stage .hud b { color: var(--gold); font-weight: 600; }
@@ -75,6 +78,11 @@
 <body>
 <div class="top"><a href="/">Lebrigal</a></div>
 <div class="stage" id="stage">
+  <video id="film" muted loop playsinline preload="metadata" poster="media/poster.jpg" aria-label="Footage from the game: the camera moves over a board where towers fire on creatures, drops into a tower to fire it in first person, hops to a second tower, and pulls back out.">
+    <source src="media/tower-pov-loop-720.mp4" type="video/mp4" media="(max-width: 760px)">
+    <source src="media/tower-pov-loop.webm" type="video/webm">
+    <source src="media/tower-pov-loop.mp4" type="video/mp4">
+  </video>
   <section class="hero">
     <h1>TOWER POV</h1>
     <p class="tag">Hold the vigil</p>
@@ -85,18 +93,18 @@
 <main>
 
   <figure class="lead-shot">
-    <img src="img/the-board.jpg" width="1600" height="900" alt="The game board seen from above: a glowing road winds from a red portal to a golden Heartstone, with towers built beside it and creatures on the road.">
-    <figcaption>Build from above. The road runs from the portal to the Heartstone you are guarding.</figcaption>
+    <img src="media/still-board.jpg" width="1920" height="1080" loading="lazy" alt="The board in the middle of a wave: towers of many kinds fire beams and rings at creatures on a glowing road, a huge creature walks among them and flyers pass overhead.">
+    <figcaption>Build your defence along the road and watch it work.</figcaption>
   </figure>
 
   <div class="pair">
-    <figure class="tall">
-      <img src="img/in-the-tower.jpg" width="1336" height="1400" alt="First-person view from inside a tower: the tower's weapon fires a beam at a flying creature in front of the red portal.">
-      <figcaption>Then take a tower yourself. Aim it, fire it, use its abilities.</figcaption>
+    <figure>
+      <img src="media/still-in-the-tower.jpg" width="1920" height="1080" loading="lazy" alt="First-person view from inside a tower's cockpit, looking down the road toward the red portal.">
+      <figcaption>Then step inside any tower.</figcaption>
     </figure>
     <figure>
-      <img src="img/cards.jpg" width="1280" height="720" alt="A choice of three cards offered between waves, each with its own emblem and effect.">
-      <figcaption>Between waves, pick a card that changes how your towers work.</figcaption>
+      <img src="media/still-firing.jpg" width="1920" height="1080" loading="lazy" alt="First-person view from a tower as it fires a fan of shots down the road at incoming creatures.">
+      <figcaption>Aim it, fire it, and use its abilities yourself.</figcaption>
     </figure>
   </div>
 
@@ -116,5 +124,13 @@
     <nav><a href="/">Home</a><a href="/privacy/">Privacy</a><a href="mailto:hello@lebrigal.com">Contact</a></nav>
   </footer>
 </main>
+<script>
+  // The film plays only for people who have not asked for less motion; they get the still.
+  (() => {
+    const v = document.getElementById('film');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('loop'); return; }
+    v.play().catch(() => {});
+  })();
+</script>
 </body>
 </html>
