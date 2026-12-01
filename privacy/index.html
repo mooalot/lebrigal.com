@@ -40,9 +40,9 @@
 <div class="top"><a href="/">Lebrigal</a></div>
 <main>
   <h1>Privacy notice</h1>
-  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 29 November 2026.</p>
+  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 30 November 2026.</p>
 
-  <div class="lead"><p>Our games have no accounts, no ads, no analytics and no tracking. We do not sell or share your data. Solo play sends nothing anywhere. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect.</p></div>
+  <div class="lead"><p>Our games have no accounts, no ads, no analytics and no tracking. We do not sell or share your data. Solo play sends nothing anywhere. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect. The one exception is the Weekly Operation boards: if you send a run to a board, your name, friend code and result are kept for up to two weeks, and you can hide or delete them at any time.</p></div>
 
   <h2>What other players see</h2>
   <p>When you are in a game with someone, they see:</p>
@@ -57,17 +57,34 @@
   <h2>What our online server sees</h2>
   <p>Online rooms and the friends list go through a relay server that we operate. It sees the following, only while you are connected:</p>
   <ul>
-    <li><strong>Your connection's network address</strong>, to run the connection and to limit abuse. It is kept in memory and forgotten when you disconnect.</li>
+    <li><strong>Your connection's network address</strong>, to run the connection and to limit abuse. It is kept in memory only, never written to disk, and forgotten within the hour.</li>
     <li><strong>Online rooms.</strong> The game's messages and chat pass through the relay to the other players. It does not read or store them.</li>
     <li><strong>Standby rooms.</strong> During an online match each player keeps a spare room open, so the match can carry on if the host drops. It carries nothing until then and is never listed.</li>
     <li><strong>Friends.</strong> While the game is open and "Appear online" is set to Friends (the default), the relay holds your friend code, the friend codes you added, your name, and what you are doing (in the menus, in a lobby with its mode and player count, or in a match with its wave). It shows this only to players you added who also added you back. To anyone else you look offline. Your secret token never leaves your device; the relay checks a proof made from it.</li>
     <li><strong>Public rooms</strong>, only if you switch a lobby to public: the host's name, mode, player count, map and room code are listed for anyone who opens the public room list.</li>
     <li><strong>Invites</strong> go only to friends who added you back, and only while you have a lobby open.</li>
   </ul>
-  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts.</p>
+  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts. The Weekly Operation boards below are the one thing the relay keeps on disk.</p>
 
   <h3>What the relay logs</h3>
-  <p>Counts and errors only: how many rooms, connections and messages, and refusals by type. It does not log names, room codes, friend codes or network addresses, and it writes nothing about players to disk.</p>
+  <p>Counts and errors only: how many rooms, connections, messages and board runs, and refusals by type. It does not log names, room codes, friend codes or network addresses. Apart from the Weekly Operation boards, it writes nothing about players to disk.</p>
+
+  <h2>Weekly Operation boards</h2>
+  <p>When you finish a Weekly Operation run, or leave one after clearing a wave, the game sends the run to the relay. The relay replays it to check the result and then deletes the run itself. For the board it keeps on disk, for each entry:</p>
+  <ul>
+    <li>the <strong>friend code</strong> and <strong>name</strong> of the player who sent it, and of every team member they named;</li>
+    <li>for each of them, whether they chose to hide their name, and whether they confirmed they played that run;</li>
+    <li>the <strong>result</strong> (waves cleared, lives left, game time) and the <strong>team size</strong>;</li>
+    <li>the <strong>platform</strong> (desktop or headset);</li>
+    <li>whether it was that player's <strong>first try</strong> that week;</li>
+    <li>the <strong>hour</strong> it came in (UTC, rounded down);</li>
+    <li>how many players <strong>reported</strong> it, and its number on that week's board;</li>
+    <li>a <strong>fingerprint</strong> of the run (a hash the run cannot be rebuilt from), so teammates can confirm it and nobody can claim someone else's run.</li>
+  </ul>
+  <p><strong>Not kept:</strong> the run itself, your network address, your secret token, or any email, account or device name. How many runs you sent this week, and who reported what, are held in memory only.</p>
+  <p><strong>How long:</strong> an entry is kept for its week and the week after, then deleted at the reset on Monday 00:00 UTC. Of older weeks only two counts per week are kept (how many players were on the solo and team boards), with no names or codes.</p>
+  <p><strong>Who sees it:</strong> anyone who looks at a board sees each entry's rank, result, platform, first-try mark and entry number, and each member's name and friend code. Members who chose to hide their name are shown with no name and no friend code. The hour, the report count and the fingerprint are never shown to anyone. We, as the relay's operator, can read everything in its files, and can remove an entry or ban a friend code from the boards.</p>
+  <p><strong>Hiding or deleting it:</strong> in the game, open Friends, then Privacy, then My board entries. "Name on boards: hidden" hides your name and friend code on all your stored entries and on future ones. "Delete my board entries", then "Confirm delete", removes every entry you sent, from every stored week, and your name and friend code from other players' team entries, at once. The page says when it is done, or that the relay could not be reached and to try again.</p>
 
   <h2>Meta Quest: your room and your surroundings</h2>
   <ul>
@@ -89,6 +106,7 @@
       <tr><td>Friends settings</td><td>Appear online, friends can join, invites, follow party leader.</td></tr>
       <tr><td>Game settings</td><td>Your name, the last address you joined, the relay servers to use, and your options.</td></tr>
       <tr><td>Rejoin</td><td>The last match you were in, so you can rejoin after a crash. It is forgotten when you leave a match on purpose.</td></tr>
+      <tr><td>Weekly Operation</td><td>Your "name on boards" choice, and finished runs that could not be sent yet. A kept run is deleted once it is sent or when its week ends.</td></tr>
       <tr><td>Saved games</td><td>Saved co-op runs, with the players' names and friend codes. Never your secret token.</td></tr>
       <tr><td>Quest layout</td><td>The fitted table and menu positions described above.</td></tr>
     </tbody>
@@ -107,15 +125,17 @@
     <li><strong>Invites off</strong> and <strong>Friends can join off.</strong></li>
     <li><strong>Mute or block</strong> any player.</li>
     <li><strong>Public rooms</strong> are off unless you turn them on, for each lobby.</li>
+    <li><strong>Name on boards: hidden</strong>, or do not play the Weekly Operation: other modes send nothing to a board.</li>
     <li><strong>Play solo.</strong> Nothing leaves your device.</li>
   </ul>
 
   <h2>Deleting your data</h2>
   <ul>
+    <li><strong>Board entries first:</strong> if you sent Weekly Operation runs, use "Delete my board entries" in the game (Friends, Privacy, My board entries) before deleting anything else. The relay deletes them at once. Deleting the game's files does not delete them, because the game then starts with a new identity.</li>
     <li><strong>Mac and Windows:</strong> quit the game and delete the folder above.</li>
     <li><strong>Meta Quest:</strong> uninstall the game, or clear its data in the headset's app settings.</li>
   </ul>
-  <p>The next time you start, the game makes a new token and so a new friend code. Your friends then need to add you again. We hold nothing about you on our server once you have disconnected, so there is nothing further for us to delete.</p>
+  <p>The next time you start, the game makes a new token and so a new friend code. Your friends then need to add you again. Apart from board entries, which you can delete as described above and which are deleted automatically after at most two weeks, we hold nothing about you on our server once you have disconnected. If you can no longer delete your board entries from the game, write to the address below with your old friend code and we will remove them.</p>
 
   <h2>Children</h2>
   <p>Our games are not directed at children under 13, and online play includes text chat with other people. We do not knowingly collect personal information from children.</p>
