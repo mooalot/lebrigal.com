@@ -40,6 +40,8 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     text-shadow: 0 0 28px rgba(232,184,92,.35), 0 0 2px rgba(11,12,16,.9);
   }
+  .hero h1:has(img) { text-indent: 0; letter-spacing: 0; text-shadow: none; }
+  .hero h1 img { display: block; margin: 0 auto; width: min(760px, 84vw); height: auto; filter: drop-shadow(0 6px 22px rgba(0,0,0,.65)); }
   .hero .tag { margin: 10px 0 0; color: var(--dim); letter-spacing: .42em; text-indent: .42em; text-transform: uppercase; font-size: 14px; }
   .hero .pitch { max-width: 34ch; margin: 18px auto 0; font-size: clamp(18px, 2.3vw, 23px); line-height: 1.35; text-wrap: balance; text-shadow: 0 0 12px var(--bg), 0 0 4px var(--bg); }
   .status {
@@ -84,7 +86,7 @@
     <source src="media/tower-pov-loop.mp4" type="video/mp4">
   </video>
   <section class="hero">
-    <h1>TOWER POV</h1>
+    <h1><img src="media/tower-pov-logo.png" width="1600" height="232" alt="TOWER POV"></h1>
     <p class="tag">Hold the vigil</p>
     <p class="pitch">A tower defence game where you can step inside any tower and fire it yourself.</p>
   </section>
