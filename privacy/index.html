@@ -40,7 +40,7 @@
 <div class="top"><a href="/">Lebrigal</a></div>
 <main>
   <h1>Privacy notice</h1>
-  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 30 November 2026.</p>
+  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 2 December 2026.</p>
 
   <div class="lead"><p>Our games have no accounts, no ads, no analytics and no tracking. We do not sell or share your data. Solo play sends nothing anywhere. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect. The one exception is the Weekly Operation boards: if you send a run to a board, your name, friend code and result are kept for up to two weeks, and you can hide or delete them at any time.</p></div>
 
@@ -64,7 +64,7 @@
     <li><strong>Public rooms</strong>, only if you switch a lobby to public: the host's name, mode, player count, map and room code are listed for anyone who opens the public room list. A name caught by the word filter is listed as a neutral name made from the friend code, such as "Warden042".</li>
     <li><strong>Invites</strong> go only to friends who added you back, and only while you have a lobby open.</li>
   </ul>
-  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts. The Weekly Operation boards below are the one thing the relay keeps on disk.</p>
+  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts. The relay keeps two things on disk: the Weekly Operation boards and player reports, both described below.</p>
 
   <h3>What the relay logs</h3>
   <p>Counts and errors only: how many rooms, connections, messages and board runs, and refusals by type. It does not log names, room codes, friend codes or network addresses. Apart from the Weekly Operation boards, it writes nothing about players to disk.</p>
@@ -81,7 +81,7 @@
     <li>how many players <strong>reported</strong> it, and its number on that week's board;</li>
     <li>a <strong>fingerprint</strong> of the run (a hash the run cannot be rebuilt from), so teammates can confirm it and nobody can claim someone else's run.</li>
   </ul>
-  <p><strong>Not kept:</strong> the run itself, your network address, your secret token, or any email, account or device name. How many runs you sent this week, and who reported what, are held in memory only.</p>
+  <p><strong>Not kept:</strong> the run itself, your network address, your secret token, or any email, account or device name. How many runs you sent this week, and who reported which board entry, are held in memory only (reports of a player are different: see Reporting a player).</p>
   <p><strong>How long:</strong> an entry is kept for its week and the week after, then deleted at the reset on Monday 00:00 UTC. Of older weeks only two counts per week are kept (how many players were on the solo and team boards), with no names or codes.</p>
   <p><strong>Who sees it:</strong> anyone who looks at a board sees each entry's rank, result, platform, first-try mark and entry number, and each member's name and friend code. Members who chose to hide their name are shown with no name and no friend code. The hour, the report count and the fingerprint are never shown to anyone. We, as the relay's operator, can read everything in its files, and can remove an entry or ban a friend code from the boards.</p>
   <p><strong>Hiding or deleting it:</strong> in the game, open Friends, then Privacy, then My board entries. "Name on boards: hidden" hides your name and friend code on all your stored entries and on future ones. "Delete my board entries", then "Confirm delete", removes every entry you sent, from every stored week, and your name and friend code from other players' team entries, at once. The page says when it is done, or that the relay could not be reached and to try again.</p>
