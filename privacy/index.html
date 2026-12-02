@@ -42,7 +42,7 @@
   <h1>Privacy notice</h1>
   <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 2 December 2026.</p>
 
-  <div class="lead"><p>Our games have no accounts, no ads, no analytics and no tracking. We do not sell or share your data. Solo play sends nothing anywhere. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect. The one exception is the Weekly Operation boards: if you send a run to a board, your name, friend code and result are kept for up to two weeks, and you can hide or delete them at any time.</p></div>
+  <div class="lead"><p>Our games have no accounts, no ads and no tracking. Tower POV counts anonymous play statistics, described below, which you can turn off. We do not sell or share your data. Solo play sends nothing but those anonymous counts. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect. The one exception is the Weekly Operation boards: if you send a run to a board, your name, friend code and result are kept for up to two weeks, and you can hide or delete them at any time.</p></div>
 
   <h2>What other players see</h2>
   <p>When you are in a game with someone, they see:</p>
@@ -64,7 +64,7 @@
     <li><strong>Public rooms</strong>, only if you switch a lobby to public: the host's name, mode, player count, map and room code are listed for anyone who opens the public room list. A name caught by the word filter is listed as a neutral name made from the friend code, such as "Warden042".</li>
     <li><strong>Invites</strong> go only to friends who added you back, and only while you have a lobby open.</li>
   </ul>
-  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts. The relay keeps two things on disk: the Weekly Operation boards and player reports, both described below.</p>
+  <p>All of this is held in memory for as long as you are connected and is gone when you disconnect or the relay restarts. The relay keeps three things on disk: the Weekly Operation boards, player reports and the anonymous daily totals, all described below.</p>
 
   <h3>What the relay logs</h3>
   <p>Counts and errors only: how many rooms, connections, messages and board runs, and refusals by type. It does not log names, room codes, friend codes or network addresses. Apart from the Weekly Operation boards, it writes nothing about players to disk.</p>
@@ -85,6 +85,14 @@
   <p><strong>How long:</strong> an entry is kept for its week and the week after, then deleted at the reset on Monday 00:00 UTC. Of older weeks only two counts per week are kept (how many players were on the solo and team boards), with no names or codes.</p>
   <p><strong>Who sees it:</strong> anyone who looks at a board sees each entry's rank, result, platform, first-try mark and entry number, and each member's name and friend code. Members who chose to hide their name are shown with no name and no friend code. The hour, the report count and the fingerprint are never shown to anyone. We, as the relay's operator, can read everything in its files, and can remove an entry or ban a friend code from the boards.</p>
   <p><strong>Hiding or deleting it:</strong> in the game, open Friends, then Privacy, then My board entries. "Name on boards: hidden" hides your name and friend code on all your stored entries and on future ones. "Delete my board entries", then "Confirm delete", removes every entry you sent, from every stored week, and your name and friend code from other players' team entries, at once. The page says when it is done, or that the relay could not be reached and to try again.</p>
+
+  <section id="statistics">
+  <h2>Anonymous play statistics</h2>
+  <p>Tower POV counts what is played (sessions and their length, tutorial steps reached, matches per mode with their result and wave, towers built, upgraded and entered, abilities used, online games, and where the game was closed) and sends these counts to our relay a few times a session.</p>
+  <p>Nothing in them identifies you or your device: no name, friend code, account, device or install identifier, room code or address is sent with them. They are sent on a connection that never signs in, together only with the platform (Mac, Windows, Linux or Meta Quest) and the game's version number.</p>
+  <p>The relay adds them into daily totals per platform and version and keeps nothing else. Your connection's address is used only in memory to limit abuse and is never stored with them. Totals are deleted after 400 days.</p>
+  <p><strong>Turning it off:</strong> in the game, SETTINGS &gt; DISPLAY &gt; SHARE ANONYMOUS PLAY STATS: OFF. The game then counts and sends nothing, and deletes the counts it had not sent yet.</p>
+  </section>
 
   <!-- Reporting a player: prepared 2 December 2026 for the in-game REPORT feature. -->
   <section id="reporting">
