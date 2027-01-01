@@ -40,9 +40,9 @@
 <div class="top"><a href="/">Lebrigal</a></div>
 <main>
   <h1>Privacy notice</h1>
-  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows and Meta Quest. Last updated 28 December 2026.</p>
+  <p class="meta">Applies to games published by Lebrigal LLC on Mac, Windows, Meta Quest and in the browser. Last updated 31 December 2026.</p>
 
-  <div class="lead"><p>Our games have no accounts, no ads and no tracking. Tower POV sends anonymous play statistics and match summaries, described below, which you can turn off. We do not sell or share your data. Solo play sends nothing but those anonymous statistics. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect. The one exception is the Weekly Operation boards: if you send a run to a board, your name, friend code and result are kept for up to two weeks, and you can hide or delete them at any time.</p></div>
+  <div class="lead"><p>Our games have no accounts, no ads and no tracking. On Meta Quest, Tower POV asks Meta for the age group of the account (child, teen or adult) and uses it only on the headset, as described under <a href="#age-range">data we receive from Meta</a>. Tower POV sends anonymous play statistics and match summaries, described below, which you can turn off. We do not sell or share your data. Solo play sends nothing but those anonymous statistics. If you play online, the things below are visible to other players and to our server while you are connected, and are forgotten when you disconnect. The one exception is the Weekly Operation boards: if you send a run to a board, your name, friend code and result are kept for up to two weeks, and you can hide or delete them at any time.</p></div>
 
   <h2>What other players see</h2>
   <p>When you are in a game with someone, they see:</p>
@@ -121,9 +121,17 @@
   <p>Meta, as the maker of the headset and the store, collects its own data under its own privacy policy. This notice covers only our games.</p>
 
   <section id="age-range">
-  <h2>Meta Quest: age range</h2>
-  <p>California law requires store apps to ask the device's system for the player's age range. From the version that adds this, Tower POV asks Meta's system once each time it starts whether the account is a child's, a teen's or an adult's. The answer is used only on the headset, is forgotten when the game closes, and is never sent to our server or shared by us. Meta may receive information that the game made this request.</p>
-  <p>If the answer is under 13, the game sends no play statistics or match summaries, deletes any not sent yet, and turns online play off. Solo play works as usual. The Mac, Windows and browser versions do not ask.</p>
+  <h2>Meta Quest: data we receive from Meta (age group)</h2>
+  <p>On Meta Quest, Tower POV uses one Meta Horizon platform feature: <strong>User Age Group</strong>. This is the only data the game requests from Meta.</p>
+  <ul>
+    <li><strong>What is collected:</strong> the age group of the Meta account in use, as one of three values: child (under 13), teen (13 to 17) or adult (18 or older). The game does not receive your date of birth, exact age, name, Meta user ID, profile, friends or any other Meta account data.</li>
+    <li><strong>How it is collected:</strong> each time the game starts on a Quest headset, it asks Meta's system for the account's age group. California law requires store apps to ask the device's system for this.</li>
+    <li><strong>How it is used:</strong> only to decide which features to offer. If the answer is child (under 13), the game turns online play off (rooms, chat, friends, boards, news), sends no play statistics or match summaries, and deletes any not sent yet. Solo play works as usual. For teen and adult accounts nothing changes. It is not used for advertising, profiling or analytics.</li>
+    <li><strong>Where it is processed and how long it is kept:</strong> on the headset only, in the game's memory. It is not written to storage, is forgotten when the game closes, and is asked again at the next start.</li>
+    <li><strong>Who it is shared with:</strong> nobody. It is never sent to our server and never shared or sold. Meta may record that the game made the request, under Meta's own privacy policy.</li>
+    <li><strong>Deleting it:</strong> the age group is erased automatically when the game closes, so we hold no copy to delete. You can still ask us to delete any data connected to you as described under <a href="#delete">Deleting your data</a>.</li>
+  </ul>
+  <p>The Mac, Windows and browser versions do not ask for an age group.</p>
   </section>
 
   <h2>What is stored on your device</h2>
@@ -159,7 +167,8 @@
     <li><strong>Play solo.</strong> Nothing leaves your device except the anonymous play statistics described above, which you can turn off.</li>
   </ul>
 
-  <h2>Deleting your data</h2>
+  <h2 id="delete">Deleting your data</h2>
+  <p><strong>To request deletion of your data:</strong> write to <a href="mailto:privacy@lebrigal.com">privacy@lebrigal.com</a> with the subject "Delete my data" and, if you have played online, your friend code (shown in the game under Friends). We will delete everything our server holds that is connected to you (Weekly Operation board entries and any player reports) and confirm within 30 days. You do not need an account and there is no charge. You can also delete your data yourself at any time:</p>
   <ul>
     <li><strong>Board entries first:</strong> if you sent Weekly Operation runs, use "Delete my board entries" in the game (Friends, Privacy, My board entries) before deleting anything else. The relay deletes them at once. Deleting the game's files does not delete them, because the game then starts with a new identity.</li>
     <li><strong>Mac and Windows:</strong> quit the game and delete the folder above.</li>
